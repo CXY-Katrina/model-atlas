@@ -1,0 +1,3 @@
+
+# Preserve delivered diagram bytes across Windows/Linux checkouts.
+/docs/models/hy4-flash/diagrams/standalone/** -text

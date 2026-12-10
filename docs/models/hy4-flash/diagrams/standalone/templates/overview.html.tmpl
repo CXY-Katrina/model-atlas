@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-preset="classic">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <meta name="generator" content="archify 3.3.5">
+  <meta name="archify-reader-contract" content="declared-wide-v1">
+  <title>HY4-Flash · 模型总览</title>
+  @@HY4_SHARED:d694a968b29b7d8e02064a4cfc1f251194768f71fa482ad866831ced3fc19275@@
+  @@HY4_SHARED:d3d961bbbf17963deacf3125f56803518ad3dd2b9a1a4c31e294a32aaac903fe@@
+  @@HY4_SHARED:e9c6f6a3602984ded7332754ea6fb9951f5731a45643e4bcd10b532e82de29b0@@
+@@HY4_SHARED:1baf9f9a9ca9f2ea110ff3378f52452298f5b0f3b0f0d8532cdde2574c05f754@@
+</head>
+<body>
+  <!-- Toolbar: theme, live visual style, trace motion, presentation stage, and export.
+       Motion appears only for trace-enabled artifacts and has no shortcut;
+       Keyboard: T toggles theme, S cycles style, F toggles the stage, E opens export. -->
+  <div class="toolbar" role="toolbar" aria-label="图表操作">
+    <div class="toolbar-group">
+    <button id="btn-theme" type="button"
+            title="切换主题（T）"
+            aria-label="切换颜色主题"
+            aria-pressed="false">
+      <span id="theme-icon" class="toolbar-icon" aria-hidden="true"></span>
+      <span id="theme-label">深色</span>
+    </button>
+    <div class="preset-wrap">
+      <button id="btn-preset" type="button"
+              title="选择视觉风格（S 循环切换）"
+              aria-label="选择视觉风格"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="preset-menu"
+              aria-keyshortcuts="S">
+        <span class="preset-control-mark" aria-hidden="true"></span>
+        <span id="preset-label">风格</span>
+        <span class="toolbar-icon toolbar-chevron" aria-hidden="true"></span>
+      </button>
+      <div class="preset-menu" id="preset-menu" role="menu" aria-label="视觉风格">
+        <div class="preset-menu-heading" role="presentation"><span>视觉表达</span><span class="preset-menu-shortcut"><kbd>S</kbd>循环切换</span></div>
+        <button class="preset-option" data-preset-value="classic" type="button" role="menuitemradio" aria-checked="false" tabindex="-1">
+          <span class="preset-option-swatch classic" aria-hidden="true"></span>
+          <span class="preset-option-copy"><strong>经典</strong><small>稳定的技术默认风格</small></span>
+          <span class="preset-option-check" aria-hidden="true"></span>
+        </button>
+        <button class="preset-option" data-preset-value="signal-flow" type="button" role="menuitemradio" aria-checked="false" tabindex="-1">
+          <span class="preset-option-swatch signal-flow" aria-hidden="true"></span>
+          <span class="preset-option-copy"><strong>信号流</strong><small>突出动态流向</small></span>
+          <span class="preset-option-check" aria-hidden="true"></span>
+        </button>
+        <button class="preset-option" data-preset-value="blueprint" type="button" role="menuitemradio" aria-checked="false" tabindex="-1">
+          <span class="preset-option-swatch blueprint" aria-hidden="true"></span>
+          <span class="preset-option-copy"><strong>蓝图</strong><small>工程评审</small></span>
+          <span class="preset-option-check" aria-hidden="true"></span>
+        </button>
+        <button class="preset-option" data-preset-value="editorial" type="button" role="menuitemradio" aria-checked="false" tabindex="-1">
+          <span class="preset-option-swatch editorial" aria-hidden="true"></span>
+          <span class="preset-option-copy"><strong>编辑风格</strong><small>适合发布与上线说明</small></span>
+          <span class="preset-option-check" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+    <button id="btn-motion" type="button" hidden
+            title="暂停动效"
+            aria-label="暂停动效"
+            aria-pressed="true">
+      <span class="motion-control-dot" aria-hidden="true"></span>
+      <span id="motion-label">动态</span>
+    </button>
+    <button id="btn-present" type="button"
+            title="演示模式（F）"
+            aria-label="进入演示模式"
+            aria-pressed="false">
+      <span id="present-icon" class="toolbar-icon" aria-hidden="true"></span>
+      <span id="present-label">演示</span>
+    </button>
+    </div>
+    <div class="export-wrap">
+      <button id="btn-export" type="button"
+              title="导出图表（E）"
+              aria-label="导出图表"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="export-menu">
+        导出 <span class="toolbar-icon toolbar-chevron" aria-hidden="true"></span>
+      </button>
+      <div class="export-menu" id="export-menu" role="menu" aria-label="导出">
+        <div class="export-menu-header" role="presentation">
+          <div><strong>导出图表</strong><span>便携、整洁的输出</span></div>
+          <kbd>E</kbd>
+        </div>
+        <div class="export-menu-section" role="group" aria-label="分享">
+          <span class="export-menu-heading" aria-hidden="true">分享</span>
+          <button data-action="route-share-card" type="button" role="menuitem" tabindex="-1" hidden disabled><span class="export-item-copy"><strong>路径分享卡片</strong><small class="hint">1200&times;630 PNG</small></span></button>
+          <button data-action="reach-share-card" type="button" role="menuitem" tabindex="-1" hidden disabled><span class="export-item-copy"><strong>可达范围分享卡片</strong><small class="hint">1200&times;630 PNG</small></span></button>
+          <button data-action="copy" type="button" role="menuitem" tabindex="-1"><span class="export-item-copy"><strong>复制图表</strong><small class="hint">复制 PNG 到剪贴板</small></span></button>
+        </div>
+        <div class="export-menu-section" role="group" aria-label="位图">
+          <span class="export-menu-heading" aria-hidden="true">图像</span>
+          <button data-format="png" type="button" role="menuitem" tabindex="-1"><span class="export-item-copy"><strong>PNG</strong><small class="hint">无损图像</small></span></button>
+          <button data-format="jpeg" type="button" role="menuitem" tabindex="-1"><span class="export-item-copy"><strong>JPEG</strong><small class="hint">紧凑图像</small></span></button>
+          <button data-format="webp" type="button" role="menuitem" tabindex="-1"><span class="export-item-copy"><strong>WebP</strong><small class="hint">现代图像格式</small></span></button>
+        </div>
+        <div class="export-menu-section" role="group" aria-label="矢量与动效">
+          <span class="export-menu-heading" aria-hidden="true">矢量与动效</span>
+          <button data-format="svg" type="button" role="menuitem" tabindex="-1"><span class="export-item-copy"><strong>SVG · 自动</strong><small class="hint">匹配宿主主题</small></span></button>
+          <button data-format="svg-light" type="button" role="menuitem" tabindex="-1"><span class="export-item-copy"><strong>SVG · 浅色</strong><small class="hint">始终浅色</small></span></button>
+          <button data-format="svg-dark" type="button" role="menuitem" tabindex="-1"><span class="export-item-copy"><strong>SVG · 深色</strong><small class="hint">始终深色</small></span></button>
+          <button data-format="webm" type="button" role="menuitem" tabindex="-1"><span class="export-item-copy"><strong>WebM</strong><small class="hint">6 秒动效</small></span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="parent-back-bar no-print" id="parent-back-bar" hidden>
+        <button id="btn-parent-back" type="button" aria-label="返回父级图" title="返回父级图">
+          <span class="parent-back-arrow" aria-hidden="true">&#8592;</span>
+          <span>返回上一级</span>
+        </button>
+      </div>
+      <div class="header-row"
+           data-preset-badge-signal-flow="信号流"
+           data-preset-badge-blueprint="蓝图 / 修订 01"
+           data-preset-badge-editorial="编辑风格 / 现场笔记">
+        <div class="pulse-dot"></div>
+        <h1>HY4-Flash · 模型总览</h1>
+      </div>
+    </div>
+
+    <script id="archify-explanations-data" type="application/json">{"embedding":"词嵌入进入主干；视觉向量由多模态包装层合并，不把视觉模型误当作纯文本checkpoint。","vision-input":"视觉处理器、27层ViT与merger形成视觉嵌入，与文本embedding在进入语言主干前合流；无图像时仅走文本。详见视觉模块。","stack":"主干循环内部：仅在0-based L1/11/21/31的attention前插入Engram；不是全局先执行一次Engram。L0为Dense，其余41层latent MoE；12 DSA /30 SWA。","head":"四流归约之后做final RMSNorm；forward返回hidden，runtime另调compute_logits。"}</script>
+
+    <script id="archify-source-evidence-data" type="application/json">{"schemaVersion":1,"verified":true,"repository":{"url":"https://github.com/vllm-project/vllm","revision":"926b9ba5d15215e54fb0f928b00008a3b7f8159d","shortRevision":"926b9ba","label":"vllm-project/vllm","href":"https://github.com/vllm-project/vllm/tree/926b9ba5d15215e54fb0f928b00008a3b7f8159d"},"referenceCount":4,"nodes":{"embedding":[{"path":"vllm/models/hy_v4_flash/nvidia/model.py","line":109,"label":"def forward","href":"https://github.com/vllm-project/vllm/blob/926b9ba5d15215e54fb0f928b00008a3b7f8159d/vllm/models/hy_v4_flash/nvidia/model.py#L109"}],"vision-input":[{"path":"vllm/models/hy_v4_flash/common/vl_model.py","line":60,"label":"class HYV4FlashVLForConditionalGeneration","href":"https://github.com/vllm-project/vllm/blob/926b9ba5d15215e54fb0f928b00008a3b7f8159d/vllm/models/hy_v4_flash/common/vl_model.py#L60"}],"stack":[{"path":"vllm/models/hy_v4_flash/nvidia/model.py","line":157,"label":"for index in range(self.start_layer","href":"https://github.com/vllm-project/vllm/blob/926b9ba5d15215e54fb0f928b00008a3b7f8159d/vllm/models/hy_v4_flash/nvidia/model.py#L157"}],"head":[{"path":"vllm/models/hy_v4/nvidia/model.py","line":742,"label":"def compute_logits","href":"https://github.com/vllm-project/vllm/blob/926b9ba5d15215e54fb0f928b00008a3b7f8159d/vllm/models/hy_v4/nvidia/model.py#L742"}]}}</script>
+    @@HY4_SHARED:a64da354293157101d74e9ca2690c5f5095b5ee3914ee6d79f67c2fac4c4484a@@
+    <!-- Main Diagram -->
+    <div class="diagram-container" data-detail-level="read"
+         data-preset-badge-editorial-plate="ARCHIFY / 图版 04">
+      <svg viewBox="0 0 638 398" data-reader-fit="intrinsic-height" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-motion-choreography="stream">
+        <title id="archify-diagram-title">HY4-Flash · 模型总览</title>
+        <desc id="archify-diagram-description">由 Archify 生成的数据流图。</desc>
+        <!-- Definitions -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+          </marker>
+          <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-emphasis" />
+          </marker>
+          <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-security" />
+          </marker>
+          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-dashed" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <!-- Data Stages -->
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="stage" data-composition-frame-id="0" x="16" y="46" width="168" height="278" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="100" y="68" class="t-dim" font-size="9" font-weight="600" text-anchor="middle">01 / 1 · 计算阶段</text>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="stage" data-composition-frame-id="1" x="231" y="46" width="168" height="278" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="315" y="68" class="t-dim" font-size="9" font-weight="600" text-anchor="middle">02 / 2 · 计算阶段</text>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="stage" data-composition-frame-id="2" x="446" y="46" width="168" height="278" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="530" y="68" class="t-dim" font-size="9" font-weight="600" text-anchor="middle">03 / 3 · 计算阶段</text>
+
+        <!-- Flow paths -->
+        <path data-edge-from="embedding" data-edge-to="stack" data-edge-label="文本嵌入" data-edge-key="0" data-composition-points="156,148;259,148" d="M 156 148 L 259 148" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="vision-input" data-edge-to="stack" data-edge-label="视觉占位合流" data-edge-key="1" data-composition-points="156,271;207.5,271;207.5,166;259,166" d="M 156 271 L 207.5 271 L 207.5 166 L 259 166" class="a-default" data-animate="edge" style="--step:1" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="stack" data-edge-to="head" data-edge-label="最终四流" data-edge-key="2" data-composition-points="371,157;474,157" d="M 371 157 L 474 157" class="a-default" data-animate="edge" style="--step:2" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+
+        <!-- Nodes -->
+        <g id="node-embedding" data-node-id="embedding" data-node-label="文本 embedding" tabindex="0" role="button" aria-label="聚焦文本 embedding，ids → X3072, 01 / 1 · 计算阶段" aria-pressed="false" data-node-kind="backend" data-node-sublabel="ids → X3072" data-node-context="01 / 1 · 计算阶段">
+          <title>文本 embedding · ids → X3072 · 01 / 1 · 计算阶段</title>
+          <rect x="44" y="128" width="112" height="58" rx="6" class="c-mask"/>
+          <rect x="44" y="128" width="112" height="58" rx="6" class="c-backend" data-animate="node" style="--step:0" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(50 134) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="100" y="161" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">文本 embedding</text>
+          <text data-detail="context" x="100" y="174.4" class="t-muted" font-size="7" text-anchor="middle">ids → X3072</text>
+        </g>
+
+        <g id="node-vision-input" data-node-id="vision-input" data-node-label="视觉嵌入支路" tabindex="0" role="button" aria-label="聚焦视觉嵌入支路，图像/视频 → Xvision3072, 01 / 1 · 计算阶段" aria-pressed="false" data-node-kind="backend" data-node-sublabel="图像/视频 → Xvision3072" data-node-context="01 / 1 · 计算阶段">
+          <title>视觉嵌入支路 · 图像/视频 → Xvision3072 · 01 / 1 · 计算阶段</title>
+          <rect x="44" y="242" width="112" height="58" rx="6" class="c-mask"/>
+          <rect x="44" y="242" width="112" height="58" rx="6" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(50 248) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="100" y="275" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">视觉嵌入支路</text>
+          <text data-detail="context" x="100" y="288.4" class="t-muted" font-size="7" text-anchor="middle">图像/视频 → Xvision3072</text>
+        </g>
+
+        <g id="node-stack" data-node-id="stack" data-node-label="Decoder ×42" tabindex="0" role="button" aria-label="聚焦Decoder ×42，内含指定层 Engram, 02 / 2 · 计算阶段" aria-pressed="false" data-node-kind="backend" data-node-sublabel="内含指定层 Engram" data-node-context="02 / 2 · 计算阶段">
+          <title>Decoder ×42 · 内含指定层 Engram · 02 / 2 · 计算阶段</title>
+          <rect x="259" y="128" width="112" height="58" rx="6" class="c-mask"/>
+          <rect x="259" y="128" width="112" height="58" rx="6" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(265 134) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="315" y="161" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">Decoder ×42</text>
+          <text data-detail="context" x="315" y="174.4" class="t-muted" font-size="7" text-anchor="middle">内含指定层 Engram</text>
+        </g>
+
+        <g id="node-head" data-node-id="head" data-node-label="iHC · Norm · LM头" tabindex="0" role="button" aria-label="聚焦iHC · Norm · LM头，四流 → hidden → logits, 03 / 3 · 计算阶段" aria-pressed="false" data-node-kind="backend" data-node-sublabel="四流 → hidden → logits" data-node-context="03 / 3 · 计算阶段">
+          <title>iHC · Norm · LM头 · 四流 → hidden → logits · 03 / 3 · 计算阶段</title>
+          <rect x="474" y="128" width="112" height="58" rx="6" class="c-mask"/>
+          <rect x="474" y="128" width="112" height="58" rx="6" class="c-backend" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(480 134) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="530" y="161" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">iHC · Norm · LM头</text>
+          <text data-detail="context" x="530" y="174.4" class="t-muted" font-size="7" text-anchor="middle">四流 → hidden → logits</text>
+        </g>
+
+        <!-- Flow labels -->
+        <g data-detail="context" data-edge-from="embedding" data-edge-to="stack" data-edge-label="文本嵌入" data-edge-key="0">
+          <rect x="181.9" y="127" width="51.2" height="16" rx="4" class="c-mask"/>
+          <text x="207.5" y="138" class="t-edge-default" font-size="8" text-anchor="middle">文本嵌入</text>
+        </g>
+        <g data-detail="context" data-edge-from="vision-input" data-edge-to="stack" data-edge-label="视觉占位合流" data-edge-key="1">
+          <rect x="217.1" y="197.5" width="70.8" height="16" rx="4" class="c-mask"/>
+          <text x="252.5" y="208.5" class="t-edge-default" font-size="8" text-anchor="middle">视觉占位合流</text>
+        </g>
+        <g data-detail="context" data-edge-from="stack" data-edge-to="head" data-edge-label="最终四流" data-edge-key="2">
+          <rect x="396.9" y="136" width="51.2" height="16" rx="4" class="c-mask"/>
+          <text x="422.5" y="147" class="t-edge-default" font-size="8" text-anchor="middle">最终四流</text>
+        </g>
+
+        <!-- Legend -->
+        <g data-legend="">
+          <text x="40" y="342" class="t-primary" font-size="12" font-weight="650">图例</text>
+          <g data-legend-semantic-kind="default" data-legend-x="40" data-legend-baseline="362" data-legend-width="81">
+            <path d="M 40 359 L 74 359" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+            <text x="83" y="362" class="t-muted" font-size="10" font-weight="500">数据流</text>
+          </g>
+        </g>
+      </svg>
+      <p class="intent-trace-status no-print" id="intent-trace-status" role="status" aria-live="polite" aria-atomic="true"></p>
+      <div class="diagram-guide no-print" id="diagram-guide" hidden role="dialog" aria-modal="false" aria-labelledby="diagram-guide-title">
+        <div class="diagram-guide-head">
+          <span>
+            <span class="diagram-guide-eyebrow">图表指南</span>
+            <strong class="diagram-guide-title" id="diagram-guide-title">探索此系统</strong>
+          </span>
+          <button class="diagram-guide-close" id="diagram-guide-close" type="button" aria-label="关闭图表指南">&#215;</button>
+        </div>
+        <p class="diagram-guide-stats" id="diagram-guide-stats">正在检查已编译语义</p>
+        <div class="diagram-guide-actions" id="diagram-guide-actions" role="group" aria-label="图表探索操作">
+          <button class="diagram-guide-action" type="button" data-guide-action="find" aria-label="查找任意节点">
+            <span class="diagram-guide-index" aria-hidden="true">01</span>
+            <span class="diagram-guide-action-copy"><strong>查找任意节点</strong><small>搜索标签、职责、类型和稳定 ID。</small></span>
+            <kbd aria-hidden="true">/</kbd>
+          </button>
+          <button class="diagram-guide-action" type="button" data-guide-action="route" aria-label="追踪有向路径">
+            <span class="diagram-guide-index" aria-hidden="true">02</span>
+            <span class="diagram-guide-action-copy"><strong>追踪路径</strong><small>查看两个语义节点如何按编写方向连接。</small></span>
+            <kbd aria-hidden="true">R</kbd>
+          </button>
+          <button class="diagram-guide-action" type="button" data-guide-action="map" aria-label="查看完整系统">
+            <span class="diagram-guide-index" aria-hidden="true">03</span>
+            <span class="diagram-guide-action-copy"><strong>查看完整系统</strong><small>打开带实时视口和稳定节点的语义雷达。</small></span>
+            <kbd aria-hidden="true">M</kbd>
+          </button>
+          <button class="diagram-guide-action" type="button" data-guide-action="lens" aria-label="比较语义类型">
+            <span class="diagram-guide-index" aria-hidden="true">04</span>
+            <span class="diagram-guide-action-copy"><strong>比较语义类型</strong><small>统计角色、显示流量并比较直接编写的连接。</small></span>
+            <kbd aria-hidden="true">L</kbd>
+          </button>
+          <button class="diagram-guide-action" type="button" data-guide-action="present" aria-label="进入演示模式">
+            <span class="diagram-guide-index" aria-hidden="true">05</span>
+            <span class="diagram-guide-action-copy"><strong>进入演示模式</strong><small>让实时图表占满视口，同时不改变导出。</small></span>
+            <kbd aria-hidden="true">F</kbd>
+          </button>
+        </div>
+        <div class="diagram-guide-shortcuts" aria-label="其他键盘快捷键">
+          <span><kbd>E</kbd> 导出</span><span><kbd>T</kbd> 主题</span><span><kbd>S</kbd> 风格</span><span><kbd>0</kbd> 重置</span><span><kbd>+</kbd> 放大</span><span><kbd>-</kbd> 缩小</span><span><kbd>Esc</kbd> 关闭</span>
+        </div>
+        <p class="diagram-guide-feedback" id="diagram-guide-feedback" aria-live="polite"></p>
+        <a class="diagram-guide-credit" href="https://github.com/tt-a1i/archify" target="_blank" rel="noopener noreferrer"><span>觉得好用？在 GitHub 给 Archify 点个 Star</span><span class="diagram-guide-credit-link"><span class="diagram-guide-star" aria-hidden="true"></span>Star <span aria-hidden="true">&#8599;</span></span></a>
+      </div>
+      <div class="node-finder no-print" id="node-finder" hidden role="dialog" aria-modal="false" aria-labelledby="node-finder-title">
+        <div class="node-finder-head">
+          <strong id="node-finder-title">查找节点</strong>
+          <button class="node-finder-close" id="node-finder-close" type="button" aria-label="关闭节点查找器">&#215;</button>
+        </div>
+        <div class="node-finder-search">
+          <span aria-hidden="true">&#8981;</span>
+          <input class="node-finder-input" id="node-finder-input" type="search" autocomplete="off" spellcheck="false" placeholder="搜索标签或 ID" aria-label="搜索图表节点" aria-describedby="node-finder-status">
+          <kbd aria-hidden="true">/</kbd>
+        </div>
+        <div class="node-finder-results" id="node-finder-results" role="group" aria-label="图表节点"></div>
+        <p class="node-finder-empty" id="node-finder-empty" hidden>没有匹配的节点</p>
+        <p class="node-finder-status" id="node-finder-status" aria-live="polite"></p>
+      </div>
+      <div class="focus-chip relationship-lens no-print" id="focus-chip" hidden role="region" aria-labelledby="relationship-lens-title">
+        <div class="relationship-lens-head">
+          <button class="relationship-lens-drag-handle" id="btn-focus-move" type="button" data-focus-drag-handle aria-label="移动语义护照。可拖动、使用方向键移动，或按 Home 恢复自动位置。" title="移动语义护照。可拖动、使用方向键移动，或按 Home 恢复自动位置。"></button>
+          <div class="relationship-lens-copy">
+            <span class="relationship-lens-eyebrow">语义护照</span>
+            <strong class="relationship-lens-title" id="relationship-lens-title"><span id="focus-label"></span></strong>
+            <span class="semantic-passport-detail" id="focus-detail" hidden></span>
+            <div class="semantic-passport-meta" id="focus-passport-meta" aria-label="节点元数据">
+              <span id="focus-kind" data-passport="kind"></span>
+              <span id="focus-context" data-passport="context" hidden></span>
+              <span id="focus-tag" data-passport="tag" hidden></span>
+              <span id="focus-brand" data-passport="brand" hidden></span>
+              <code id="focus-id" data-passport="id"></code>
+            </div>
+            <div class="semantic-passport-evidence" id="focus-evidence" hidden aria-label="已验证的源代码证据">
+              <div class="semantic-passport-evidence-head">
+                <span class="semantic-passport-evidence-status">已验证来源</span>
+                <a class="semantic-passport-repository" id="focus-repository" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"></a>
+              </div>
+              <div class="semantic-passport-evidence-links" id="focus-evidence-links"></div>
+            </div>
+            <div class="semantic-passport-drilldowns" id="focus-drilldowns" hidden>
+              <span class="semantic-passport-drilldowns-label">子图</span>
+              <div class="semantic-passport-drilldowns-list" id="focus-drilldowns-list" role="group" aria-label="打开子图"></div>
+              <small class="semantic-passport-drilldowns-hint">Ctrl+单击或双击打开列表第一项</small>
+            </div>
+            <span class="relationship-lens-summary" id="focus-summary" aria-live="polite"></span>
+            <div class="semantic-passport-reach" id="focus-reach" hidden>
+              <span class="semantic-passport-reach-label">编写可达范围</span>
+              <div class="semantic-passport-reach-actions" role="group" aria-label="追踪编写的可达性">
+                <button id="btn-reach-upstream" type="button" aria-label="追踪上游编写可达性" aria-pressed="false">
+                  <span>上游</span><strong id="focus-reach-upstream-count">0</strong>
+                </button>
+                <button id="btn-reach-downstream" type="button" aria-label="追踪下游编写可达性" aria-pressed="false">
+                  <span>下游</span><strong id="focus-reach-downstream-count">0</strong>
+                </button>
+              </div>
+              <small class="semantic-passport-reach-status" id="focus-reach-status" hidden aria-live="polite"></small>
+            </div>
+            <div class="semantic-passport-payload" id="focus-payload" hidden role="group" aria-labelledby="focus-payload-title">
+              <div class="semantic-passport-payload-head">
+                <span class="semantic-passport-payload-label" id="focus-payload-title">载荷</span>
+                <span class="semantic-passport-payload-role" id="focus-payload-role" hidden></span>
+                <code class="semantic-passport-payload-type" id="focus-payload-type" hidden></code>
+              </div>
+              <p class="semantic-passport-payload-summary" id="focus-payload-summary" hidden></p>
+              <small class="semantic-passport-payload-status" id="focus-payload-status" hidden></small>
+              <div class="semantic-passport-payload-body" id="focus-payload-body" tabindex="0" aria-labelledby="focus-payload-title"></div>
+            </div>
+          </div>
+          <div class="relationship-lens-actions">
+            <button id="btn-focus-clear" type="button" aria-label="关闭语义护照" title="关闭">&#215;</button>
+            <button id="btn-focus-copy" type="button" aria-label="复制聚焦节点的链接">复制链接</button>
+            <button id="btn-focus-explain" type="button" hidden aria-label="显示此节点的解释">解释</button>
+            <button id="btn-focus-relations" type="button" aria-label="显示关联关系" aria-expanded="false" aria-controls="relationship-lens-list">关系</button>
+          </div>
+        </div>
+        <div class="relationship-lens-list" id="relationship-lens-list" aria-label="关联关系"></div>
+        <div class="semantic-passport-explanation" id="focus-explanation" hidden>
+          <span class="semantic-passport-explanation-eyebrow">解释</span>
+          <strong class="semantic-passport-explanation-title" id="focus-explanation-title"></strong>
+          <div class="semantic-passport-explanation-body" id="focus-explanation-body" tabindex="0" aria-labelledby="focus-explanation-title"></div>
+          <button class="semantic-passport-explanation-back" id="focus-explanation-back" type="button">返回语义护照</button>
+        </div>
+      </div>
+      <div class="route-probe no-print" id="route-probe" hidden role="region" aria-labelledby="route-probe-title" data-state="idle">
+        <div class="route-probe-head">
+          <span class="route-probe-copy">
+            <span class="route-probe-eyebrow">路径</span>
+            <strong class="route-probe-title" id="route-probe-title">点击路径的起点</strong>
+          </span>
+          <span class="route-probe-actions">
+            <button class="route-probe-find" id="route-probe-find" type="button" aria-label="查找路径起点" data-node-finder-trigger>查找起点</button>
+            <button class="route-probe-copy-link" id="route-probe-copy" type="button" aria-label="复制已追踪路径的链接" hidden>复制链接</button>
+            <button id="route-probe-clear" type="button" aria-label="清除路径探测">清除</button>
+          </span>
+        </div>
+        <div class="route-probe-path" id="route-probe-path" aria-label="路径">
+          <span class="route-probe-placeholder">在图上点两个节点</span>
+        </div>
+        <div class="route-journey-controls" id="route-journey-controls" hidden role="group" aria-label="路径旅程控制" data-playing="false">
+          <button id="route-journey-prev" type="button" aria-label="上一个路径位置" title="上一个路径位置">&#8592;</button>
+          <button class="route-journey-play" id="route-journey-play" type="button" aria-label="播放路径旅程" aria-pressed="false" title="播放路径旅程">
+            <span id="route-journey-play-icon" aria-hidden="true">&#9654;</span>
+            <span id="route-journey-play-label">旅程</span>
+          </button>
+          <button id="route-journey-next" type="button" aria-label="下一个路径位置" title="下一个路径位置">&#8594;</button>
+          <button class="route-journey-overview" id="route-journey-overview" type="button" aria-label="显示完整路径总览" title="显示完整路径总览">总览</button>
+        </div>
+        <small class="route-probe-status" id="route-probe-status" aria-live="polite">先点起点，再点终点，沿箭头方向找路。</small>
+      </div>
+      <div class="semantic-lens no-print" id="semantic-lens" hidden role="dialog" aria-modal="false" aria-labelledby="semantic-lens-title">
+        <div class="semantic-lens-head">
+          <span>
+            <span class="semantic-lens-eyebrow">语义透镜</span>
+            <strong class="semantic-lens-title" id="semantic-lens-title">比较系统角色</strong>
+          </span>
+          <button class="semantic-lens-close" id="semantic-lens-close" type="button" aria-label="关闭语义透镜">&#215;</button>
+        </div>
+        <p class="semantic-lens-instruction">最多选择两种语义类型。选择一种可显示其真实流量；选择两种只比较直接编写的关系。</p>
+        <div class="semantic-lens-kinds" id="semantic-lens-kinds" role="group" aria-label="语义类型"></div>
+        <p class="semantic-lens-status" id="semantic-lens-status" aria-live="polite">选择一种类型以检查其节点和相连关系。</p>
+        <div class="semantic-lens-actions">
+          <button id="semantic-lens-copy" type="button" aria-label="复制语义透镜链接" hidden>复制链接</button>
+          <button id="semantic-lens-clear" type="button" aria-label="清除语义透镜">清除</button>
+        </div>
+      </div>
+      <div class="overview-map no-print" id="overview-map" hidden role="region" aria-labelledby="overview-map-title">
+        <div class="overview-map-head">
+          <span class="overview-map-live" aria-hidden="true"></span>
+          <span class="overview-map-copy">
+            <strong id="overview-map-title">语义雷达</strong>
+            <small id="overview-map-status" aria-live="polite">正在构建总览</small>
+          </span>
+          <button class="overview-map-expand" id="overview-map-expand" type="button" aria-label="打开完整语义雷达">打开雷达</button>
+          <button class="overview-map-close" id="overview-map-close" type="button" aria-label="关闭语义雷达">&#215;</button>
+        </div>
+        <div class="overview-map-surface" id="overview-map-surface" tabindex="0" role="group" aria-label="图表总览。点击节点进行聚焦，或使用方向键平移。"></div>
+        <div class="overview-map-hint" aria-hidden="true"><span>点击节点</span><span>拖动平移</span></div>
+      </div>
+      <p class="overview-map-feedback no-print" id="overview-map-feedback" role="status" aria-live="polite" hidden>语义雷达需要更多地图可见空间。</p>
+      <button class="rail-reveal no-print" id="rail-reveal" type="button" hidden aria-controls="reader-rail" aria-expanded="false"><span class="rail-reveal-icon" aria-hidden="true"></span><span>要点与索引</span></button>
+      <div class="diagram-nav no-print" role="toolbar" aria-label="图表视图控制">
+        <button id="btn-route-probe" type="button" aria-label="追踪有向路径" aria-pressed="false" aria-controls="route-probe" title="追踪路径（R）">路径</button>
+        <button id="btn-overview-map" type="button" aria-label="打开语义雷达" aria-expanded="false" aria-controls="overview-map" title="语义雷达（M）">地图</button>
+        <button id="btn-semantic-lens" type="button" aria-label="打开语义透镜" aria-haspopup="dialog" aria-expanded="false" aria-pressed="false" aria-controls="semantic-lens" title="语义透镜（L）">透镜</button>
+        <button id="btn-node-finder" type="button" aria-label="查找节点" aria-haspopup="dialog" aria-expanded="false" aria-controls="node-finder" title="查找节点（/）" data-node-finder-trigger><span class="diagram-nav-icon find" aria-hidden="true"></span></button>
+        <button id="btn-diagram-guide" type="button" aria-label="打开图表指南" aria-haspopup="dialog" aria-expanded="false" aria-controls="diagram-guide" title="图表指南（?）"><span class="diagram-nav-icon guide" aria-hidden="true"></span></button>
+        <button data-view="out" type="button" aria-label="缩小" title="缩小（-）"><span class="diagram-nav-icon minus" aria-hidden="true"></span></button>
+        <button data-view="reset" type="button" aria-label="重置图表视图" title="重置视图（0）"><span class="diagram-nav-detail" data-view-detail hidden>阅读</span><span class="diagram-nav-percent" data-view-percent>100%</span></button>
+        <button data-view="in" type="button" aria-label="放大" title="放大（+）"><span class="diagram-nav-icon plus" aria-hidden="true"></span></button>
+      </div>
+    </div>
+
+    <aside class="reader-rail" id="reader-rail">
+    <div class="rail-controls no-print" role="toolbar" aria-label="侧栏">
+      <button class="rail-control" id="rail-placement" type="button" hidden aria-label="移到图下方" title="移到图下方" data-placement="right"><span class="rail-control-icon placement" aria-hidden="true"></span></button>
+      <button class="rail-control" id="rail-collapse" type="button" hidden aria-controls="reader-rail" aria-expanded="true" aria-label="收起侧栏" title="收起侧栏"><span class="rail-control-icon collapse" aria-hidden="true"></span></button>
+    </div>
+    <!-- Info Cards -->
+    <div class="cards">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot emerald"></div>
+          <h3>范围与输入</h3>
+        </div>
+        <ul>
+          <li>42层混合注意力语言主干，视觉与条件记忆支路，以及可选DFly草稿。</li>
+          <li>细节公式与全部符号见主页面右侧OP；图为数学依赖，不等同独立kernel。</li>
+        </ul>
+      </div>
+    </div>
+    <nav class="node-outline no-print" id="node-outline" hidden aria-labelledby="node-outline-title">
+      <div class="node-outline-head">
+        <strong id="node-outline-title">节点索引</strong>
+        <span class="node-outline-count" id="node-outline-count"></span>
+      </div>
+      <ol class="node-outline-list" id="node-outline-list"></ol>
+    </nav>
+    </aside>
+
+  </div>
+
+  <footer class="page-feedback no-print" aria-label="反馈与支持">
+    <a class="page-feedback-brand" href="https://github.com/tt-a1i/archify" target="_blank" rel="noopener noreferrer">
+      <span class="page-feedback-mark" aria-hidden="true"></span>
+      <span class="page-feedback-words">
+        <span class="page-feedback-name">Archify</span>
+        <span class="page-feedback-tagline">把你想理解、规划或分享的事，变成可以互动的可视化作品。</span>
+      </span>
+    </a>
+    <span class="page-feedback-star-wrap">
+      <a class="page-feedback-star" href="https://github.com/tt-a1i/archify" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 给 Archify 点 Star" aria-describedby="page-feedback-star-tip">
+        <span class="page-feedback-gh" aria-hidden="true"></span>
+        <span class="page-feedback-star-prompt">如果 Archify 帮到了你</span>
+        <span class="page-feedback-star-pill">
+          <span class="diagram-guide-star" aria-hidden="true"></span>
+          <span>点个 Star</span>
+          <span class="page-feedback-star-arrow" aria-hidden="true">&#8599;</span>
+        </span>
+      </a>
+      <span class="page-feedback-star-tip" id="page-feedback-star-tip" role="tooltip">
+        <strong>在 GitHub 支持 Archify</strong>
+        <span>你的每一颗 Star，都是我们持续开源打磨的最大动力。</span>
+      </span>
+    </span>
+    <details class="page-feedback-menu" id="page-feedback-menu">
+      <summary class="page-feedback-btn">
+        <span class="page-feedback-icon" data-icon="chat" aria-hidden="true"></span>
+        <span>反馈</span>
+      </summary>
+      <div class="page-feedback-popover" role="menu" aria-label="反馈">
+        <a class="page-feedback-item" role="menuitem" href="https://github.com/tt-a1i/archify/issues/new/choose" target="_blank" rel="noopener noreferrer">
+          <span class="page-feedback-item-icon" data-icon="issue" aria-hidden="true"></span>
+          <span class="page-feedback-item-copy">
+            <strong>提交 Issue</strong>
+            <span>反馈问题或功能建议</span>
+          </span>
+        </a>
+        <a class="page-feedback-item" role="menuitem" href="mailto:2801884530@qq.com?subject=Archify%20feedback">
+          <span class="page-feedback-item-icon" data-icon="mail" aria-hidden="true"></span>
+          <span class="page-feedback-item-copy">
+            <strong>发邮件反馈</strong>
+            <span>2801884530@qq.com</span>
+          </span>
+        </a>
+        <div class="page-feedback-divider" role="separator"></div>
+        <button class="page-feedback-item page-feedback-copy" type="button" role="menuitem" data-copy-email="2801884530@qq.com">
+          <span class="page-feedback-item-icon" data-icon="copy" aria-hidden="true"></span>
+          <span class="page-feedback-item-copy">
+            <strong data-copy-label>复制邮箱地址</strong>
+          </span>
+        </button>
+      </div>
+    </details>
+  </footer>
+
+
+  @@HY4_SHARED:a1c1660fdae95e9748b5229b3044812b4784302cd411c35fb2d0cec9d0c3f8e2@@
+</body>
+</html>
