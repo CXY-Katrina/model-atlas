@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "HY4-Flash · Decoder / iHC",
+    "locale": "zh-CN",
+    "output": ".scratch/add-hy4-flash/artifacts/r03/archify/layer.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/vllm-project/vllm",
+      "revision": "926b9ba5d15215e54fb0f928b00008a3b7f8159d"
+    }
+  },
+  "stages": [
+    {
+      "label": "1 · 计算阶段"
+    },
+    {
+      "label": "2 · 计算阶段"
+    },
+    {
+      "label": "3 · 计算阶段"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "pre",
+      "type": "backend",
+      "label": "hc_pre + RMSNorm",
+      "sublabel": "四流 → 单流 + post门",
+      "stage": 0,
+      "row": 0,
+      "explanation": "iHC pre从四条残差流加权归约并产生post门；其内部RMS和子块input_layernorm不是同一次归一化。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4/nvidia/hc.py",
+          "line": 34,
+          "label": "class HYV4HCPreLayer"
+        }
+      ]
+    },
+    {
+      "id": "attn",
+      "type": "backend",
+      "label": "DSA / SWA",
+      "sublabel": "注意力 + output norm",
+      "stage": 1,
+      "row": 0,
+      "explanation": "两种注意力共享压缩MLA；DSA32头，SWA64头。sandwich_norm=true且dsa_skip_attn_post_norm=false，输出投影后都有RMSNorm。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4_flash/nvidia/attention.py",
+          "line": 148,
+          "label": "has_post_proj_norm"
+        }
+      ]
+    },
+    {
+      "id": "post",
+      "type": "backend",
+      "label": "Attention hc_post",
+      "sublabel": "单流输出写回四流",
+      "stage": 2,
+      "row": 0,
+      "explanation": "hc_post无可训练投影；先完成attention残差更新，再为MLP归约和归一化。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4/nvidia/hc.py",
+          "line": 160,
+          "label": "class HYV4HCPostLayer"
+        }
+      ]
+    },
+    {
+      "id": "mlp-pre",
+      "type": "backend",
+      "label": "MLP hc_pre/Norm",
+      "sublabel": "四流 → 单流 + post门",
+      "stage": 2,
+      "row": 1,
+      "explanation": "iHC pre从四条残差流加权归约并产生post门；其内部RMS和子块input_layernorm不是同一次归一化。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4/nvidia/hc.py",
+          "line": 34,
+          "label": "class HYV4HCPreLayer"
+        }
+      ]
+    },
+    {
+      "id": "mlp",
+      "type": "backend",
+      "label": "Dense / latent MoE",
+      "sublabel": "MLP + output norm",
+      "stage": 1,
+      "row": 1,
+      "explanation": "L0 Dense中间宽13824；MoE另有1536维路由latent。MLP输出norm之后再hc_post，不能把norm画到残差加法之后。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4_flash/nvidia/moe.py",
+          "line": 84,
+          "label": "class HYV4FlashMoE"
+        }
+      ]
+    },
+    {
+      "id": "mlp-post",
+      "type": "backend",
+      "label": "MLP hc_post",
+      "sublabel": "四流 → 下一层",
+      "stage": 0,
+      "row": 1,
+      "explanation": "将MLP输出写回四条流，得到下一decoder的输入。融合边界可能把本层post与下一层pre/RMSNorm一起运行，图中分解不等于独立kernel。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4/nvidia/hc.py",
+          "line": 160,
+          "label": "class HYV4HCPostLayer"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "from": "pre",
+      "to": "attn",
+      "label": "单流",
+      "variant": "default"
+    },
+    {
+      "from": "attn",
+      "to": "post",
+      "label": "norm后输出",
+      "variant": "default"
+    },
+    {
+      "from": "post",
+      "to": "mlp-pre",
+      "label": "四流",
+      "variant": "default",
+      "labelAt": [
+        556,
+        214
+      ]
+    },
+    {
+      "from": "mlp-pre",
+      "to": "mlp",
+      "label": "MLP输入",
+      "variant": "default"
+    },
+    {
+      "from": "mlp",
+      "to": "mlp-post",
+      "label": "norm后输出",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "范围与输入",
+      "items": [
+        "每个子块前归约四流，子块输出后重新写回；Flash增加sandwich norm。",
+        "细节公式与全部符号见主页面右侧OP；图为数学依赖，不等同独立kernel。"
+      ]
+    }
+  ]
+}

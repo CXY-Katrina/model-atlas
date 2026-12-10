@@ -26,6 +26,10 @@ npm run dev
 
 新增模型实现 `ModelDefinition` 并注册到 `app/models/index.ts` 即可。完整说明见 [模型扩展与公共样式](docs/model-extension.md)。
 
+## HY4-Flash
+
+新增 `?model=hy4-flash` 入口，展示 DSA / IndexPool、SWA、latent MoE、Engram、视觉入口与可选 DFly 草稿。配置、权重索引与源码均固定版本；模型说明见 [HY4-Flash 文档](docs/models/hy4-flash/README.md)。
+
 ## 使用 Skill 新增模型
 
 仓库提供 [model-atlas-adapter](app/skills/model-atlas-adapter/SKILL.md)：基于用户提供的 **vLLM 或 Transformers 源码**，研究模型结构、生成文档，并适配为本项目的交互图示。技能包位于 `app/skills/model-atlas-adapter/`，不由前端导入，也不会作为页面运行时执行。

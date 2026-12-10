@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "HY4-Flash · Engram 条件记忆",
+    "locale": "zh-CN",
+    "output": ".scratch/add-hy4-flash/artifacts/r02/archify/engram.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/vllm-project/vllm",
+      "revision": "926b9ba5d15215e54fb0f928b00008a3b7f8159d"
+    }
+  },
+  "stages": [
+    {
+      "label": "1 · 计算阶段"
+    },
+    {
+      "label": "2 · 计算阶段"
+    },
+    {
+      "label": "3 · 计算阶段"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "hash",
+      "type": "backend",
+      "label": "2/3-gram hash",
+      "sublabel": "raw ids + lookback2",
+      "stage": 0,
+      "row": 0,
+      "explanation": "配置max_ngram=3，查表有2类n-gram、每类8头，每头768维。1-based层号2/12/22/32映射0-based1/11/21/31；不能直接画在L2/12/22/32。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4_flash/common/engram.py",
+          "line": 110,
+          "label": "class FlashNgramHashState"
+        }
+      ]
+    },
+    {
+      "id": "lookup",
+      "type": "backend",
+      "label": "Lookup / Norm / Linear",
+      "sublabel": "16×768 → K1…K4、V",
+      "stage": 1,
+      "row": 0,
+      "explanation": "Embedding按hash地址读取；不是主词表embedding。lookup_table用于token映射，不能与大embedding权重混淆；推理可采用不同分片/卸载策略。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4_flash/common/engram.py",
+          "line": 431,
+          "label": "def forward(self, hidden, hashes)"
+        }
+      ]
+    },
+    {
+      "id": "update",
+      "type": "backend",
+      "label": "Gated stream update",
+      "sublabel": "H、K、V → H′",
+      "stage": 2,
+      "row": 0,
+      "explanation": "Q来自每条现有hidden流，K来自记忆投影；归一化点积做带符号平方根再sigmoid。更新还带hc_scale，不能简写成普通cross-attention。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4_flash/common/engram_ops.py",
+          "line": 107,
+          "label": "def _gated_update_kernel"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "from": "hash",
+      "to": "lookup",
+      "label": "hash地址",
+      "variant": "default"
+    },
+    {
+      "from": "lookup",
+      "to": "update",
+      "label": "K / V",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "范围与输入",
+      "items": [
+        "原始token的2/3-gram哈希查表，在指定Decoder之前更新iHC流。",
+        "细节公式与全部符号见主页面右侧OP；图为数学依赖，不等同独立kernel。"
+      ]
+    }
+  ]
+}

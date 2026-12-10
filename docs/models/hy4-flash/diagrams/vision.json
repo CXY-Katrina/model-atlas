@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "HY4-Flash · 视觉与多模态入口",
+    "locale": "zh-CN",
+    "output": ".scratch/add-hy4-flash/artifacts/r02/archify/vision.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/vllm-project/vllm",
+      "revision": "926b9ba5d15215e54fb0f928b00008a3b7f8159d"
+    }
+  },
+  "stages": [
+    {
+      "label": "1 · 计算阶段"
+    },
+    {
+      "label": "2 · 计算阶段"
+    },
+    {
+      "label": "3 · 计算阶段"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "patch",
+      "type": "backend",
+      "label": "Patch16 + 位置插值",
+      "sublabel": "RGB patches → 1152",
+      "stage": 0,
+      "row": 0,
+      "explanation": "视觉预处理由HYV4多模态处理器负责；图像分辨率是策略上限，不能把任意输入都写成固定token数。视频包含帧处理。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4/common/vision.py",
+          "line": 138,
+          "label": "class HYV4VisionPatchEmbed"
+        }
+      ]
+    },
+    {
+      "id": "vit",
+      "type": "backend",
+      "label": "ViT ×27",
+      "sublabel": "1152 · 16头 · MLP4304",
+      "stage": 1,
+      "row": 0,
+      "explanation": "使用共享HYV4视觉实现，不能套用文本MLA的512维缓存或Top-16专家。视觉MLP中间宽4304；含2D位置处理。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4/common/vision.py",
+          "line": 39,
+          "label": "class HYV4VisionAttention"
+        }
+      ]
+    },
+    {
+      "id": "projector",
+      "type": "backend",
+      "label": "Norm / merger / 合流",
+      "sublabel": "2×2 → 3072 → visual slots",
+      "stage": 2,
+      "row": 0,
+      "explanation": "MRoPE与image/video特殊token标记控制多模态位置；处理器按图像网格决定视觉token数。adapter为rmsnorm_mlp_adapter。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4/common/vision.py",
+          "line": 193,
+          "label": "class HYV4VisionPatchMerger"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "from": "patch",
+      "to": "vit",
+      "label": "patch features",
+      "variant": "default"
+    },
+    {
+      "from": "vit",
+      "to": "projector",
+      "label": "ViT features",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "范围与输入",
+      "items": [
+        "所选权重是ForConditionalGeneration，需展示视觉路径与文本合流。",
+        "细节公式与全部符号见主页面右侧OP；图为数学依赖，不等同独立kernel。"
+      ]
+    }
+  ]
+}

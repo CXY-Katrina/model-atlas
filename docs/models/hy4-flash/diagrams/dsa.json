@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "HY4-Flash · DSA / IndexPool",
+    "locale": "zh-CN",
+    "output": ".scratch/add-hy4-flash/artifacts/r03/archify/dsa.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/vllm-project/vllm",
+      "revision": "926b9ba5d15215e54fb0f928b00008a3b7f8159d"
+    }
+  },
+  "stages": [
+    {
+      "label": "1 · 计算阶段"
+    },
+    {
+      "label": "2 · 计算阶段"
+    },
+    {
+      "label": "3 · 计算阶段"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "qkv",
+      "type": "backend",
+      "label": "QKV/RoPE/cache",
+      "sublabel": "q_c1024 · c512 · kᴿ64",
+      "stage": 0,
+      "row": 0,
+      "explanation": "一次fused_qkv_a_proj的两个packed段是q_a(1024)与kv_a(512+64)，数学上再拆成三部分。q_a和512维latent分别RMSNorm；q_b恢复Q的192+64维，只有64维位置段做MRoPE。主MLA缓存存归一化latent c与旋转后的kᴿ，不存每头展开的全部K/V。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4_flash/nvidia/attention.py",
+          "line": 114,
+          "label": "self.fused_qkv_a_proj"
+        }
+      ]
+    },
+    {
+      "id": "pool",
+      "type": "backend",
+      "label": "Gated pool ×4",
+      "sublabel": "X → 128维组key cache",
+      "stage": 0,
+      "row": 1,
+      "explanation": "token_key先RMSNorm；value/gate投影加intra-group APE，以组内softmax逐通道加权，pooled key再norm、RoPE/Hadamard与FP8。不是取4个token的最大值。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4_flash/nvidia/indexpool_ops.py",
+          "line": 176,
+          "label": "def _pool_lanes"
+        }
+      ]
+    },
+    {
+      "id": "selection",
+      "type": "backend",
+      "label": "Indexer/Top组",
+      "sublabel": "q_c、X、组key → I_t",
+      "stage": 1,
+      "row": 1,
+      "explanation": "group_topk=512，但代码历史预算是512−1=511；选中历史组展开4个位置，当前未完成组单独附加并受causal约束。skip_fine_select=true，不能宣称还有一次逐token fine Top-K。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4_flash/nvidia/compressed_indexer.py",
+          "line": 160,
+          "label": "quant_q, weights = quantize_query("
+        }
+      ]
+    },
+    {
+      "id": "mla",
+      "type": "backend",
+      "label": "Sparse MLA / 输出",
+      "sublabel": "Q、主cache、I_t → Y3072",
+      "stage": 2,
+      "row": 0,
+      "explanation": "候选内主注意力重新打分；可吸收K上投影到Q并先聚合latent再做V上投影，不要求恢复全部历史K/V。sink只入分母，逐元素gate在o_proj之前。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4_flash/nvidia/attention.py",
+          "line": 205,
+          "label": "def forward"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "from": "qkv",
+      "to": "pool",
+      "label": "X输入",
+      "variant": "default",
+      "labelAt": [
+        126,
+        214
+      ]
+    },
+    {
+      "from": "qkv",
+      "to": "selection",
+      "label": "q_c 与 X",
+      "variant": "default",
+      "labelDx": 36
+    },
+    {
+      "from": "pool",
+      "to": "selection",
+      "label": "池化key/尺度",
+      "variant": "default"
+    },
+    {
+      "from": "qkv",
+      "to": "mla",
+      "label": "Q、主cache",
+      "variant": "default"
+    },
+    {
+      "from": "selection",
+      "to": "mla",
+      "label": "候选索引 I_t",
+      "variant": "default",
+      "labelDx": 48
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "范围与输入",
+      "items": [
+        "12个DSA层使用4-token gated pooling，选择历史组并展开，而非旧HY4逐token细选。",
+        "细节公式与全部符号见主页面右侧OP；图为数学依赖，不等同独立kernel。"
+      ]
+    }
+  ]
+}
