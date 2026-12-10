@@ -34,3 +34,6 @@ yarn-error.log*
 # typescript
 /dist/
 *.tsbuildinfo
+
+# Restored from tracked HY4-Flash templates by predev/prebuild
+/public/models/hy4-flash/diagrams/*.html

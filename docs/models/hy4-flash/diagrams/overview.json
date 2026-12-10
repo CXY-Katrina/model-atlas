@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "HY4-Flash · 模型总览",
+    "locale": "zh-CN",
+    "output": ".scratch/add-hy4-flash/artifacts/r03/archify/overview.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/vllm-project/vllm",
+      "revision": "926b9ba5d15215e54fb0f928b00008a3b7f8159d"
+    }
+  },
+  "stages": [
+    {
+      "label": "1 · 计算阶段"
+    },
+    {
+      "label": "2 · 计算阶段"
+    },
+    {
+      "label": "3 · 计算阶段"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "embedding",
+      "type": "backend",
+      "label": "文本 embedding",
+      "sublabel": "ids → X3072",
+      "stage": 0,
+      "row": 0,
+      "explanation": "词嵌入进入主干；视觉向量由多模态包装层合并，不把视觉模型误当作纯文本checkpoint。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4_flash/nvidia/model.py",
+          "line": 109,
+          "label": "def forward"
+        }
+      ]
+    },
+    {
+      "id": "vision-input",
+      "type": "backend",
+      "label": "视觉嵌入支路",
+      "sublabel": "图像/视频 → Xvision3072",
+      "stage": 0,
+      "row": 1,
+      "explanation": "视觉处理器、27层ViT与merger形成视觉嵌入，与文本embedding在进入语言主干前合流；无图像时仅走文本。详见视觉模块。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4_flash/common/vl_model.py",
+          "line": 60,
+          "label": "class HYV4FlashVLForConditionalGeneration"
+        }
+      ]
+    },
+    {
+      "id": "stack",
+      "type": "backend",
+      "label": "Decoder ×42",
+      "sublabel": "内含指定层 Engram",
+      "stage": 1,
+      "row": 0,
+      "explanation": "主干循环内部：仅在0-based L1/11/21/31的attention前插入Engram；不是全局先执行一次Engram。L0为Dense，其余41层latent MoE；12 DSA /30 SWA。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4_flash/nvidia/model.py",
+          "line": 157,
+          "label": "for index in range(self.start_layer"
+        }
+      ]
+    },
+    {
+      "id": "head",
+      "type": "backend",
+      "label": "iHC · Norm · LM头",
+      "sublabel": "四流 → hidden → logits",
+      "stage": 2,
+      "row": 0,
+      "explanation": "四流归约之后做final RMSNorm；forward返回hidden，runtime另调compute_logits。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4/nvidia/model.py",
+          "line": 742,
+          "label": "def compute_logits"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "from": "embedding",
+      "to": "stack",
+      "label": "文本嵌入",
+      "variant": "default"
+    },
+    {
+      "from": "vision-input",
+      "to": "stack",
+      "label": "视觉占位合流",
+      "variant": "default",
+      "labelDx": 45
+    },
+    {
+      "from": "stack",
+      "to": "head",
+      "label": "最终四流",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "范围与输入",
+      "items": [
+        "42层混合注意力语言主干，视觉与条件记忆支路，以及可选DFly草稿。",
+        "细节公式与全部符号见主页面右侧OP；图为数学依赖，不等同独立kernel。"
+      ]
+    }
+  ]
+}

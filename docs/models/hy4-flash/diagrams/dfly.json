@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "HY4-Flash · DFly 草稿 / Ascend 说明",
+    "locale": "zh-CN",
+    "output": ".scratch/add-hy4-flash/artifacts/r02/archify/dfly.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/vllm-project/vllm",
+      "revision": "926b9ba5d15215e54fb0f928b00008a3b7f8159d"
+    }
+  },
+  "stages": [
+    {
+      "label": "1 · 计算阶段"
+    },
+    {
+      "label": "2 · 计算阶段"
+    },
+    {
+      "label": "3 · 计算阶段"
+    },
+    {
+      "label": "4 · 计算阶段"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "fusion",
+      "type": "backend",
+      "label": "Anchor / hidden fusion",
+      "sublabel": "A、Htarget → A′",
+      "stage": 0,
+      "row": 0,
+      "explanation": "slot0先归一化anchor词嵌入与目标模型最后接受token的hidden，拼接后eh_proj，再用可学习逐通道gate残差更新anchor。其他query槽用mask token嵌入。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4/nvidia/dfly.py",
+          "line": 86,
+          "label": "class HYV4DFlyFusion"
+        }
+      ]
+    },
+    {
+      "id": "draft",
+      "type": "backend",
+      "label": "5层DFly / 复用",
+      "sublabel": "target KV/index → D",
+      "stage": 1,
+      "row": 0,
+      "explanation": "草稿采用5个普通decoder层（不是主干iHC/Engram/MoE复制），从目标DSA层25/29/33/37/41复用历史KV与索引，并加入当前草稿位置的因果候选。草稿配置禁用Engram与routed latent，EP也关闭；最终norm后交给hidden correction。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4/nvidia/dfly.py",
+          "line": 244,
+          "label": "kv_targets = target_kv_layer_names"
+        }
+      ]
+    },
+    {
+      "id": "correction",
+      "type": "backend",
+      "label": "Correction / 共享LM头",
+      "sublabel": "D、previous id → candidates",
+      "stage": 2,
+      "row": 0,
+      "explanation": "5个槽的hidden并行获得，但候选采样逐槽进行：把上一token的embedding与本槽hidden归一化拼接，通过SwiGLU correction残差更新，再用目标共享LM头采样。不是5次重新运行42层主干。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4/nvidia/dfly.py",
+          "line": 111,
+          "label": "class HYV4DFlyHiddenCorrection"
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "type": "backend",
+      "label": "Target 验证",
+      "sublabel": "候选 → accepted prefix",
+      "stage": 3,
+      "row": 0,
+      "explanation": "候选仍由目标模型验证，拒绝后的候选不能当成已生成输出。本图以模型边界介绍DFly，不展开引擎的接受采样算法。Ascend教程5-token配置是部署策略，不等于CUDA kernel已在NPU运行。",
+      "sources": [
+        {
+          "path": "docs/features/speculative_decoding/dfly.md",
+          "line": 47,
+          "label": "standard target verification"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "from": "fusion",
+      "to": "draft",
+      "label": "query embeddings",
+      "variant": "default"
+    },
+    {
+      "from": "draft",
+      "to": "correction",
+      "label": "D",
+      "variant": "default"
+    },
+    {
+      "from": "correction",
+      "to": "verify",
+      "label": "候选 ids",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "范围与输入",
+      "items": [
+        "checkpoint含5层DFly，不是旧模型的1层MTP；主干num_nextn_predict_layers=0不表示无草稿。",
+        "Ascend为教程信息卡，不是DFly执行数据流。"
+      ]
+    }
+  ]
+}

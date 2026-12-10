@@ -1,0 +1,134 @@
+/* Same native GraphSurface, tensor, operator and detail shell as HY4. */
+:where([data-model="hy4-flash"]) .map-panel { grid-template-rows:auto auto auto minmax(0,1fr); }
+:where([data-model="hy4-flash"]) .flash-overview-strip { justify-content:center; gap:12px; }
+:where([data-model="hy4-flash"]) .flash-overview-strip button { color:var(--ink); }
+:where([data-model="hy4-flash"]) .flash-module-nav { display:flex; flex-wrap:wrap; gap:4px; }
+:where([data-model="hy4-flash"]) .flash-module-nav button,:where([data-model="hy4-flash"]) .flash-canvas-actions button { color:var(--ink); background:var(--field); border:1px solid var(--line); border-radius:5px; padding:6px 8px; font-size:11px; cursor:pointer; }
+:where([data-model="hy4-flash"]) .flash-module-nav button[aria-pressed="true"] { background:var(--linear); border-color:var(--ink); }
+:where([data-model="hy4-flash"]) .layer-canvas { grid-template-rows:auto auto minmax(0,1fr); padding:10px; }
+:where([data-model="hy4-flash"]) .layer-canvas>header { align-items:center; gap:12px; padding-bottom:9px; }
+:where([data-model="hy4-flash"]) .layer-canvas>header h1 { font-size:19px; margin:4px 0 0; }
+:where([data-model="hy4-flash"]) .layer-canvas>header>div>span { color:var(--muted); font-size:10px; letter-spacing:.06em; }
+:where([data-model="hy4-flash"]) .flash-canvas-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:4px; }
+:where([data-model="hy4-flash"]) button:disabled { opacity:.4; cursor:default; }
+:where([data-model="hy4-flash"]) .flash-canvas-legend { display:flex; flex-wrap:wrap; gap:10px; padding:9px 0; font-size:10px; color:var(--muted); }
+:where([data-model="hy4-flash"]) .flash-canvas-legend span { display:flex; align-items:center; gap:4px; }
+:where([data-model="hy4-flash"]) .flash-canvas-legend i { display:inline-block; width:10px; height:10px; border:1px solid var(--line); border-radius:2px; }
+:where([data-model="hy4-flash"]) .flash-canvas-scroll { overflow:auto; min-height:0; overscroll-behavior:contain; }
+:where([data-model="hy4-flash"]) .flash-native-graph { display:grid; grid-template-columns:repeat(3,minmax(180px,1fr)); grid-auto-rows:minmax(74px,auto); column-gap:48px; row-gap:44px; padding:36px 42px; min-width:760px; align-items:center; }
+:where([data-model="hy4-flash"]) .flash-graph-cell { position:relative; z-index:2; min-width:0; align-self:center; }
+:where([data-model="hy4-flash"]) .flash-graph-cell>:is(.op-node,.tensor-node,.stage-summary) { width:100%; min-height:74px; max-width:none; }
+:where([data-model="hy4-flash"]) .flash-graph-cell :is(b,code) { white-space:normal; overflow-wrap:anywhere; }
+:where([data-model="hy4-flash"]) .flash-graph-cell .op-node b { font-size:13px; line-height:1.45; }
+:where([data-model="hy4-flash"]) .flash-graph-cell .tensor-node { padding:10px 12px; }
+:where([data-model="hy4-flash"]) .flash-graph-cell .tensor-node b { font-size:12px; }
+:where([data-model="hy4-flash"]) .flash-graph-cell .tensor-node code { font-size:11px; line-height:1.6; }
+:where([data-model="hy4-flash"]) .flash-module-card { position:relative; display:grid; place-items:center; gap:5px; min-width:0; text-align:center; border:1.5px solid var(--operator-border); border-radius:9px; background:var(--sparse); padding:12px 17px; cursor:pointer; color:var(--ink); }
+:where([data-model="hy4-flash"]) .flash-module-card b { font-size:13px; line-height:1.45; }
+:where([data-model="hy4-flash"]) .flash-module-card code { font-size:10px; line-height:1.5; }
+:where([data-model="hy4-flash"]) .flash-module-card small { font-size:9px; opacity:.75; }
+:where([data-model="hy4-flash"]) .flash-native-graph :is(.tensor-node,.op-node,.flash-module-card) small { color:var(--ink); opacity:1; }
+:where([data-model="hy4-flash"]) .detail-header span { color:var(--muted); }
+:where([data-model="hy4-flash"]) .flash-module-card>span { position:absolute; right:6px; top:4px; font-size:14px; }
+:where([data-model="hy4-flash"]) .flash-module-card:hover { box-shadow:0 0 0 3px var(--focus-ring); }
+:where([data-model="hy4-flash"]) .flash-module-moe { background:var(--route); }
+:where([data-model="hy4-flash"]) .flash-module-layer { background:var(--norm); }
+:where([data-model="hy4-flash"]) .flash-module-engram { background:var(--cache); }
+:where([data-model="hy4-flash"]) .flash-module-vision { background:var(--linear); }
+:where([data-model="hy4-flash"]) .flash-module-dfly { background:var(--io); }
+:where([data-model="hy4-flash"]) .flash-graph-band { position:relative; z-index:0; border:1px dashed var(--operator-border); border-radius:12px; margin:-19px -12px; align-self:stretch; }
+:where([data-model="hy4-flash"]) .flash-graph-band button { position:absolute; top:-12px; left:12px; font-size:10px; background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:5px; padding:5px 8px; cursor:pointer; }
+:where([data-model="hy4-flash"]) .flash-graph-band span { padding-left:10px; text-decoration:underline; }
+:where([data-model="hy4-flash"]) .flash-details { grid-template-rows:auto auto minmax(0,1fr) 30px; }
+:where([data-model="hy4-flash"]) .detail-header { padding:16px; }
+:where([data-model="hy4-flash"]) .detail-header>button { align-self:start; border:1px solid var(--line); border-radius:4px; background:var(--field); cursor:pointer; }
+:where([data-model="hy4-flash"]) .detail-header h2 { font-size:19px; line-height:1.5; letter-spacing:0; }
+:where([data-model="hy4-flash"]) .detail-header small { grid-column:1/-1; color:var(--muted); font-size:10px; }
+:where([data-model="hy4-flash"]) .detail-tabs { grid-template-columns:repeat(3,1fr); min-height:40px; }
+:where([data-model="hy4-flash"]) .flash-detail-body { overflow:auto; min-width:0; padding:16px; font-size:12px; line-height:1.8; }
+:where([data-model="hy4-flash"]) .flash-detail-body h3 { font-size:13px; margin:15px 0 7px; }
+:where([data-model="hy4-flash"]) .flash-detail-body p { overflow-wrap:anywhere; }
+:where([data-model="hy4-flash"]) .flash-detail-body :is(article,.flash-term,.flash-bindings) { border:1px solid var(--line); padding:10px; border-radius:7px; margin:9px 0; }
+:where([data-model="hy4-flash"]) .flash-detail-body code { overflow-wrap:anywhere; font-size:11px; }
+:where([data-model="hy4-flash"]) .flash-detail-body pre { padding:12px; overflow:auto; background:var(--code-surface); color:var(--code-text); line-height:1.6; }
+:where([data-model="hy4-flash"]) .flash-equation { overflow-x:auto; padding:12px 0; }
+:where([data-model="hy4-flash"]) .flash-equation .katex { font-size:1.12em; }
+:where([data-model="hy4-flash"]) .flash-related { display:block; width:100%; text-align:left; margin:7px 0; border:1px solid var(--line); padding:9px; border-radius:5px; background:var(--field); color:var(--ink); cursor:pointer; font-size:11px; }
+:where([data-model="hy4-flash"]) .flash-details footer { border-top:1px solid var(--line); padding:7px 12px; font-size:9px; color:var(--muted); }
+:where([data-model="hy4-flash"]) a { color:var(--ink); }
+:where([data-model="hy4-flash"]) .flash-archify-modal { width:min(1400px,95vw); height:92vh; display:grid; grid-template-rows:50px 1fr; background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+:where([data-model="hy4-flash"]) .flash-archify-modal header { display:flex; align-items:center; padding:10px 16px; gap:20px; }
+:where([data-model="hy4-flash"]) .flash-archify-modal header b { flex:1; }
+:where([data-model="hy4-flash"]) .flash-archify-modal header button { width:30px; height:30px; border:1px solid var(--line); border-radius:5px; color:var(--ink); background:var(--field); font-size:20px; cursor:pointer; }
+:where([data-model="hy4-flash"]) .flash-archify-modal iframe { width:100%; height:100%; border:0; }
+.atlas-app:where([data-model="hy4-flash"]).stage-expanded .map-panel { grid-template-rows:auto minmax(0,1fr); }
+.atlas-app:where([data-model="hy4-flash"]).stage-expanded .map-panel>:is(.model-overview,.flash-family-nav) { display:none; }
+@media(max-width:1500px){
+ :where([data-model="hy4-flash"]) .flash-overview-strip>button { min-width:0; padding:6px; font-size:10px; }
+ :where([data-model="hy4-flash"]) .flash-overview-strip code { font-size:9px; }
+ :where([data-model="hy4-flash"]) .layer-canvas>header { flex-wrap:wrap; }
+}
+
+:where([data-model="hy4-flash"]) .flash-family-nav { padding:8px 10px; }
+:where([data-model="hy4-flash"]) .flash-layer-select { display:flex; gap:8px; align-items:center; margin-top:8px; font-size:11px; }
+:where([data-model="hy4-flash"]) .flash-layer-select select { color:var(--ink); background:var(--field); border:1px solid var(--line); border-radius:4px; padding:4px; }
+:where([data-model="hy4-flash"]) .flash-detail-body .io-binding-view article { margin:0; border-radius:9px; }
+:where([data-model="hy4-flash"]) .engram-guide { border-left:3px solid var(--operator-border); padding:0 12px; margin:12px 0 20px; }
+:where([data-model="hy4-flash"]) .layer-type-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+
+:where([data-model="hy4-flash"]) .layer-type-options button {
+  display: grid;
+  gap: 3px;
+  align-content: center;
+  text-align: left;
+  padding: 9px var(--space-12) 10px;
+  border: 1px solid var(--field);
+  border-radius: var(--radius-10);
+  background: transparent;
+  cursor: pointer;
+  min-width: 0;
+}
+
+:where([data-model="hy4-flash"]) .layer-type-options button span {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  opacity: 0.72;
+}
+
+:where([data-model="hy4-flash"]) .layer-type-options button b {
+  font-size: 12.5px;
+  line-height: 1.25;
+}
+
+:where([data-model="hy4-flash"]) .layer-type-options button small {
+  font-size: 11px;
+  line-height: 1.3;
+  opacity: 0.7;
+}
+
+:where([data-model="hy4-flash"]) .layer-type-options button.active {
+  border-color: var(--focus-ring);
+  outline: 1px solid var(--focus-ring);
+}
+
+:where([data-model="hy4-flash"]) .layer-type-options button.dense.active { background: color-mix(in srgb, var(--dense) 12%, transparent); }
+:where([data-model="hy4-flash"]) .layer-type-options button.sparse.active { background: color-mix(in srgb, var(--route) 12%, transparent); }
+:where([data-model="hy4-flash"]) .layer-type-options button.shared.active { background: color-mix(in srgb, var(--cache) 12%, transparent); }
+
+/* Compact formula reading, using the HY4/MiniMax formula components. */
+:where([data-model="hy4-flash"]) .flash-formula-view { min-width:0; gap:12px; }
+:where([data-model="hy4-flash"]) .flash-formula-view .formula-terms { grid-template-columns:1fr; border:1px solid var(--line); border-radius:8px; padding:8px 12px; gap:0; background:var(--field); }
+:where([data-model="hy4-flash"]) .flash-formula-view .formula-terms span { border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; grid-template-columns:minmax(75px,.8fr) minmax(0,2fr); padding:8px 0; gap:10px; line-height:1.6; }
+:where([data-model="hy4-flash"]) .flash-formula-view .formula-terms span:last-child { border-bottom:0; }
+:where([data-model="hy4-flash"]) .flash-formula-view .latex-render { min-width:0; overflow-x:auto; padding:10px 0; }
+:where([data-model="hy4-flash"]) .flash-formula-view .latex-render .katex { font-size:1.1em; }
+:where([data-model="hy4-flash"]) .flash-formula-view .formula-step { margin:0; padding:10px 12px; }
+:where([data-model="hy4-flash"]) .flash-formula-view .formula-step>header { letter-spacing:0; line-height:1.65; }
+
+:where([data-model="hy4-flash"]) .flash-formula-view .latex-render { min-height:0; }
+:where([data-model="hy4-flash"]) .flash-formula-view .formula-step .latex-render { border:0; background:transparent; padding:8px 0 2px; }
+:where([data-model="hy4-flash"]) .flash-formula-view .formula-step { gap:3px; }

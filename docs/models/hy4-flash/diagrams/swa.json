@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "HY4-Flash · SWA 滑窗注意力",
+    "locale": "zh-CN",
+    "output": ".scratch/add-hy4-flash/artifacts/r02/archify/swa.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/vllm-project/vllm",
+      "revision": "926b9ba5d15215e54fb0f928b00008a3b7f8159d"
+    }
+  },
+  "stages": [
+    {
+      "label": "1 · 计算阶段"
+    },
+    {
+      "label": "2 · 计算阶段"
+    },
+    {
+      "label": "3 · 计算阶段"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "window",
+      "type": "backend",
+      "label": "窗口索引",
+      "sublabel": "t → 最近512位置",
+      "stage": 0,
+      "row": 0,
+      "explanation": "窗口包含当前token，共最多512个。直接根据metadata生成索引，不运行压缩Indexer，不做全历史组打分。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4_flash/nvidia/swa.py",
+          "line": 57,
+          "label": "def _window_indices_kernel"
+        }
+      ]
+    },
+    {
+      "id": "swa-attn",
+      "type": "backend",
+      "label": "64头滑窗 MLA",
+      "sublabel": "Q · 主cache · I_t → O",
+      "stage": 1,
+      "row": 0,
+      "explanation": "64是SWA主查询头数，不能沿用DSA的32。位置旋转θ=10000，与DSA的1e7分开。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4_flash/nvidia/attention.py",
+          "line": 55,
+          "label": "self.num_heads"
+        }
+      ]
+    },
+    {
+      "id": "swa-out",
+      "type": "backend",
+      "label": "Gate / o_proj / Norm",
+      "sublabel": "O16384 → Z3072",
+      "stage": 2,
+      "row": 0,
+      "explanation": "paged后端只访问有效滑动页，不应在图中声称重新gather所有已淘汰历史。sink和逐元素门控仍生效。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4_flash/nvidia/attention.py",
+          "line": 199,
+          "label": "self.post_proj_norm"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "from": "window",
+      "to": "swa-attn",
+      "label": "I_t",
+      "variant": "default"
+    },
+    {
+      "from": "swa-attn",
+      "to": "swa-out",
+      "label": "O",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "范围与输入",
+      "items": [
+        "30层只看最近512个可见位置，仍使用latent512+位置64缓存。",
+        "细节公式与全部符号见主页面右侧OP；图为数学依赖，不等同独立kernel。"
+      ]
+    }
+  ]
+}

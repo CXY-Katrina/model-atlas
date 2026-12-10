@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "HY4-Flash · Latent MoE",
+    "locale": "zh-CN",
+    "output": ".scratch/add-hy4-flash/artifacts/r03/archify/moe.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/vllm-project/vllm",
+      "revision": "926b9ba5d15215e54fb0f928b00008a3b7f8159d"
+    }
+  },
+  "stages": [
+    {
+      "label": "1 · 计算阶段"
+    },
+    {
+      "label": "2 · 计算阶段"
+    },
+    {
+      "label": "3 · 计算阶段"
+    },
+    {
+      "label": "4 · 计算阶段"
+    },
+    {
+      "label": "5 · 计算阶段"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "input",
+      "type": "backend",
+      "label": "MoE 输入",
+      "sublabel": "X3072分三支",
+      "stage": 0,
+      "row": 0,
+      "explanation": "同一个归一化输入分发给三条依赖：router计算选谁，routed down生成专家输入，shared直接吃原始3072维输入。router的输出不是hidden。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4/nvidia/moe.py",
+          "line": 69,
+          "label": "class HYV4MoEFused"
+        }
+      ]
+    },
+    {
+      "id": "router",
+      "type": "backend",
+      "label": "Router / Top-16",
+      "sublabel": "X → ids、weights",
+      "stage": 1,
+      "row": 0,
+      "explanation": "按sigmoid分数加expert_bias选专家；混合权重用未加bias的分数归一化后乘3.998。不是旧HY4的256选8与2.827。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4/nvidia/moe.py",
+          "line": 69,
+          "label": "class HYV4MoEFused"
+        }
+      ]
+    },
+    {
+      "id": "latent",
+      "type": "backend",
+      "label": "Routed down",
+      "sublabel": "X3072 → z1536",
+      "stage": 1,
+      "row": 1,
+      "explanation": "所有路由专家共享一个3072→1536投影，减少专家计算与通信所需hidden宽度。它与MLA缓存latent是两套独立参数。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4_flash/nvidia/moe.py",
+          "line": 84,
+          "label": "class HYV4FlashMoE"
+        }
+      ]
+    },
+    {
+      "id": "expert",
+      "type": "backend",
+      "label": "16 routed experts",
+      "sublabel": "z、ids、weights → U1536",
+      "stage": 2,
+      "row": 1,
+      "explanation": "gate仅截上界10，up截±10；先截激活再SiLU相乘。专家gate不同于路由gate。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4/nvidia/moe.py",
+          "line": 69,
+          "label": "class HYV4MoEFused"
+        }
+      ]
+    },
+    {
+      "id": "up",
+      "type": "backend",
+      "label": "Routed up",
+      "sublabel": "U1536 → Yr3072",
+      "stage": 3,
+      "row": 1,
+      "explanation": "先在latent空间加权聚合，再通过共享up映射回主hidden空间；在线性条件下等价于逐专家up后再相加。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4_flash/nvidia/moe.py",
+          "line": 84,
+          "label": "class HYV4FlashMoE"
+        }
+      ]
+    },
+    {
+      "id": "shared",
+      "type": "backend",
+      "label": "Shared FFN",
+      "sublabel": "原始X3072 → Ys3072",
+      "stage": 2,
+      "row": 2,
+      "explanation": "一个shared专家始终参与，每token都计算，输入原始X不经过routed down；使用普通SwiGLU，不做routed专家的clamp。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4_flash/nvidia/moe.py",
+          "line": 34,
+          "label": "class LatentUpProjection"
+        }
+      ]
+    },
+    {
+      "id": "combine",
+      "type": "backend",
+      "label": "Sum / output norm",
+      "sublabel": "Yr + Ys → Y3072",
+      "stage": 4,
+      "row": 1,
+      "explanation": "合并两支后做一次RMSNorm，再交给MLP hc_post。符合条件时LatentUpProjection把shared作为GEMM累加输入，并与TP all-reduce/norm融合；不保证有独立Add kernel。",
+      "sources": [
+        {
+          "path": "vllm/models/hy_v4_flash/nvidia/moe.py",
+          "line": 28,
+          "label": "def _post_norm"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "from": "input",
+      "to": "router",
+      "label": "X",
+      "variant": "default"
+    },
+    {
+      "from": "input",
+      "to": "latent",
+      "label": "X",
+      "variant": "default"
+    },
+    {
+      "from": "input",
+      "to": "shared",
+      "label": "原始 X",
+      "variant": "default"
+    },
+    {
+      "from": "router",
+      "to": "expert",
+      "label": "ids / weights",
+      "variant": "default",
+      "labelDx": 44
+    },
+    {
+      "from": "latent",
+      "to": "expert",
+      "label": "z",
+      "variant": "default"
+    },
+    {
+      "from": "expert",
+      "to": "up",
+      "label": "加权 U",
+      "variant": "default"
+    },
+    {
+      "from": "up",
+      "to": "combine",
+      "label": "Yr",
+      "variant": "default"
+    },
+    {
+      "from": "shared",
+      "to": "combine",
+      "label": "Ys",
+      "variant": "default",
+      "labelDx": 20
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "范围与输入",
+      "items": [
+        "Flash是512选16，routed分支先降到1536维；shared仍在3072维输入上计算。",
+        "细节公式与全部符号见主页面右侧OP；图为数学依赖，不等同独立kernel。"
+      ]
+    }
+  ]
+}
